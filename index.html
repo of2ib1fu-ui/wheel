@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عجلة الحظ</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--line:#cbd5e1;--tx:#0f172a;--mut:#475569;--pri:#0284c7;--ok:#16a34a;--gold:#b45309;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#f8fafc;--mut:#94a3b8;--pri:#38bdf8;--gold:#fde047}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#f8fafc;--mut:#94a3b8;--pri:#38bdf8;--gold:#fde047}
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);display:flex;justify-content:center;min-height:100vh}
+.screen{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%}
+.hide{display:none!important}
+h1{font-size:21px;margin:6px 0;color:var(--pri)}
+.mut{color:var(--mut);font-size:12px;line-height:1.7;text-align:center}
+button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.b-pri{background:#0284c7}.b-ok{background:#16a34a}.b-gray{background:#475569}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.top button{padding:6px 10px;font-size:12px;background:#475569}
+.stats{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center;font-size:14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.timer span{direction:ltr;display:inline-block;font-weight:bold;color:var(--gold)}
+.wheel{position:relative;width:295px;height:295px;margin:12px 0 16px}
+.ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-top:26px solid #facc15;border-bottom:0;z-index:2}
+canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.res{text-align:center;color:var(--gold);font-size:15px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px}.res img{width:30px;height:30px;border-radius:8px;flex-shrink:0}
+table{width:100%;font-size:12px;border-collapse:collapse;margin-top:8px}
+td{padding:4px 2px;border-bottom:1px solid var(--line)}td:last-child{direction:ltr;text-align:left}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.95);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9;text-align:center}
+.big{font-size:34px;font-weight:bold;color:#facc15;margin:12px 0}
+.inp{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;outline:0}
+body.night-mode{--bg:#09070d;--card:#17121f;--line:#2d233d;--tx:#f5efe6;--mut:#9c8f82;--pri:#fbbf24;--gold:#fde047}
+.top .g{display:flex;gap:6px;flex-shrink:0}
+.maint{width:100%;background:#fef3c7;border:1px solid #d97706;color:#78350f;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:bold;text-align:center;margin-bottom:12px}
+.store{margin-top:10px;border:1px dashed #ef4444;border-radius:12px;padding:12px 14px;text-align:center;background:var(--card);width:100%}
+.store .h{display:flex;justify-content:space-between;font-size:14px;font-weight:bold;color:#dc2626;margin-bottom:6px}
+.store p{font-size:12px;color:var(--mut);margin:0 0 8px;line-height:1.5}
+.store button{width:100%;background:#475569;font-size:12px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="screen">
+
+<div id="login" class="card" style="margin-top:8vh;text-align:center">
+  <div style="font-size:40px">🎡</div>
+  <h1>عجلة الحظ</h1>
+  <p class="mut">سجّل الدخول بحساب جوجل لاستخدام الفرّات اليومية.</p>
+  <button class="b-pri" id="gBtn" style="width:100%;margin-bottom:10px">تسجيل الدخول عبر جوجل</button>
+  <p class="mut" id="hint" style="color:#f87171"></p>
+</div>
+
+<div id="app" class="hide" style="width:100%;align-items:center;flex-direction:column">
+  <div class="card top"><b id="uname"></b><div class="g"><button id="storeNav" style="background:#14532d;color:#4ade80;border:1px solid #22c55e">🛒 المتجر</button><button id="out">خروج</button></div></div>
+  <h1>🎡 عجلة الحظ</h1>
+  <div class="mut">10 إعلانات = 10 فرّات كل 24 ساعة</div>
+  <div class="mut timer">التجديد القادم خلال: <span id="cd">24:00:00</span></div>
+  <div class="stats"><div>الإعلانات: <span id="ads">0</span>/10</div><div>الفرّات: <span id="spins">0</span></div><div>النقاط: <span id="pts">0</span></div></div>
+  <div class="card res" id="coolBox" style="display:none;min-height:0;padding:10px;font-size:13px;margin-bottom:6px">شاهد إعلاناً للحصول على فرّة</div>
+  <div class="wheel"><div class="ptr"></div><canvas id="cv" width="590" height="590"></canvas></div>
+  <div class="row">
+    <button class="b-pri" id="adBtn">مشاهدة إعلان</button>
+    <button class="b-ok" id="spinBtn">أدِر العجلة</button>
+  </div>
+  <div class="card res" id="res">التطبيق تحت التعديل حالياً، سيكمل لاحقاً.</div>
+  
+  <div class="card" style="margin-top:10px">
+    <b style="font-size:13px">نسب الاحتمالات المعلنة</b>
+    <table id="odds"></table>
+  </div>
+  <p class="mut">الرصيد: خط آسي يستلم رصيد آسي، وخط زين يستلم رصيد زين.<br>النسخة تجريبية: الحالة محفوظة في المتصفح فقط.</p>
+</div>
+</div>
+
+<div class="modal hide" id="gModal"><div class="card" style="border:1px solid var(--pri);max-width:340px;text-align:start">
+  <b style="color:var(--pri);font-size:16px">الدخول بالبريد الإلكتروني</b>
+  <p class="mut" style="text-align:start">أدخل بريدك واسمك لحفظ فرّاتك ونقاطك على هذا الجهاز. هذا الدخول محلي وغير موثّق عبر جوجل.</p>
+  <input id="gEmail" class="inp" type="email" dir="ltr" placeholder="example@gmail.com">
+  <input id="gName" class="inp" type="text" placeholder="الاسم الظاهر (اختياري)">
+  <div id="gErr" style="color:#f87171;font-size:11px;min-height:14px;margin-bottom:6px"></div>
+  <div style="display:flex;gap:8px"><button class="b-pri" id="gOk" style="flex:1">متابعة</button><button class="b-gray" id="gNo">إلغاء</button></div>
+</div></div>
+<div class="modal hide" id="storeModal"><div class="card" style="border:1px solid #22c55e;max-width:360px;text-align:start">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px;color:#4ade80">🛒 المتجر</b><button id="storeClose" class="b-gray" style="padding:6px 12px;font-size:12px">إغلاق</button></div>
+  <div style="display:flex;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin-bottom:14px"><div>نقاطك الحالية: <b id="stPts" style="color:var(--pri)">0</b></div><div>الحد الأدنى: 500 نقطة</div></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px"><div style="display:flex;align-items:center;gap:10px"><img id="ucImg" alt="" style="width:38px;height:38px;border-radius:8px"><div><div style="font-size:14px;font-weight:bold">60 شدة ببجي (PUBG UC)</div><div style="font-size:12px;color:var(--pri);margin-top:3px">السعر: 500 نقطة</div></div></div><button id="buyBtn" class="b-ok" style="padding:9px 14px;font-size:13px" disabled>شراء</button></div>
+  <div id="stMsg" class="mut" style="margin-top:12px;color:var(--gold);min-height:18px"></div>
+</div></div>
+<div class="modal hide" id="modal"><div class="card">
+  <b style="color:var(--pri)">إعلان تجريبي قيد المشاهدة</b>
+  <div class="big" id="adc">10</div>
+  <p class="mut" id="adst">ابقَ في الصفحة حتى ينتهي الوقت.</p>
+  <button class="b-ok" id="claim" style="width:100%" disabled>انتظر...</button>
+</div></div>
+
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyDxCwWARBhEM7zHDjmki53q6iGOp4amWww",
+  authDomain:"wheel-apdkp.firebaseapp.com",
+  projectId:"wheel-apdkp",
+  storageBucket:"wheel-apdkp.firebasestorage.app",
+  messagingSenderId:"367952312588",
+  appId:"1:367952312588:web:f7ea85aa601f09122bb129"
+};
+let auth=null;
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function loadFirebase(){
+  const V="10.12.2";
+  const sets=[
+    ["https://www.gstatic.com/firebasejs/"+V+"/firebase-app-compat.js","https://www.gstatic.com/firebasejs/"+V+"/firebase-auth-compat.js"],
+    ["https://cdn.jsdelivr.net/npm/firebase@"+V+"/firebase-app-compat.js","https://cdn.jsdelivr.net/npm/firebase@"+V+"/firebase-auth-compat.js"]];
+  for(const [a,b] of sets){
+    try{await loadScript(a);await loadScript(b);if(window.firebase&&firebase.auth)return true}catch(e){}
+  }
+  return false;
+}
+const items=[
+ {label:"360 شدة ببجي (PUBG UC)",color:"#2563eb",weight:1,ico:"uc"},
+ {label:"60 شدة ببجي (PUBG UC)",color:"#0d9488",weight:3,ico:"uc"},
+ {label:"بطاقة 5 دولار",color:"#d97706",weight:2,ico:"card"},
+ {label:"رصيد (آسي / زين) — رصيد",color:"#7c3aed",weight:4,ico:"credit"},
+ {label:"60 نقطة",color:"#059669",weight:500,pts:60,ico:"pts"},
+ {label:"30 نقطة",color:"#0891b2",weight:1200,pts:30,ico:"pts"},
+ {label:"25 نقطة",color:"#ca8a04",weight:1810,pts:25,ico:"pts"},
+ {label:"حظ أوفر",color:"#475569",weight:6478,ico:"retry"}];
+const svg=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.trim());
+const ICONS={
+ uc:svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#f59e0b'/><polygon points='32,10 50,22 44,48 20,48 14,22' fill='#fef08a' stroke='#78350f' stroke-width='3'/><text x='32' y='38' text-anchor='middle' font-family='Arial' font-size='16' font-weight='bold' fill='#78350f'>UC</text></svg>`),
+ credit:svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#a855f7'/><rect x='12' y='16' width='40' height='32' rx='6' fill='#f3e8ff' stroke='#4c1d95' stroke-width='3'/><circle cx='32' cy='32' r='8' fill='#9333ea'/><text x='32' y='36' text-anchor='middle' font-family='Arial' font-size='11' font-weight='bold' fill='#fff'>IQ</text></svg>`),
+ card:svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#ea580c'/><rect x='11' y='17' width='42' height='30' rx='5' fill='#fff7ed' stroke='#7c2d12' stroke-width='3'/><text x='32' y='37' text-anchor='middle' font-family='Arial' font-size='15' font-weight='bold' fill='#7c2d12'>$5</text></svg>`),
+ pts:svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#16a34a'/><circle cx='32' cy='32' r='18' fill='#dcfce7' stroke='#14532d' stroke-width='3'/><text x='32' y='37' text-anchor='middle' font-family='Arial' font-size='13' font-weight='bold' fill='#14532d'>PTS</text></svg>`),
+ retry:svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#334155'/><path d='M44 26A14 14 0 1 0 46 38' fill='none' stroke='#e2e8f0' stroke-width='5' stroke-linecap='round'/><polygon points='44,15 51,28 38,27' fill='#e2e8f0'/></svg>`)};
+items.forEach(it=>{it.img=new Image();it.img.onload=()=>draw(angle);it.img.src=ICONS[it.ico]});
+function setRes(t,src){const b=$("res");b.textContent="";if(src){const im=document.createElement("img");im.src=src;im.alt="";b.appendChild(im)}const sp=document.createElement("span");sp.textContent=t;b.appendChild(sp)}
+const DAY=864e5, AD_SEC=10, TAU=2*Math.PI, SPIN_CD=0, MIN_PTS=500;
+let wasCool=false;
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+let user=null,state=null,angle=0,spinning=false,adOn=false,adDone=false,left=AD_SEC,tick=null;
+
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");
+  if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+const key=()=>"wheel_state_"+(user?user.id:"guest");
+function load(){const s=ls(key()),n=Date.now();
+  if(s&&s.cycleStart&&(s.ads<10||s.spins>0)&&n-s.cycleStart<DAY){s.cycleStart=null;ls(key(),s)}if(!s||(s.cycleStart&&n-s.cycleStart>=DAY)){const f={cycleStart:null,ads:0,spins:0,points:s?(s.points||0):0};ls(key(),f);return f}return s}
+const save=()=>ls(key(),state);
+
+function login(u){user=u;ls("wheel_user",u);$("login").classList.add("hide");
+  const a=$("app");a.classList.remove("hide");a.style.display="flex";
+  $("uname").textContent=u.name;state=load();draw();ui();clock()}
+function logout(){if(adOn||spinning)return;if(auth)auth.signOut();ls("wheel_user",null);user=null;
+  $("app").classList.add("hide");$("app").style.display="none";$("login").classList.remove("hide")}
+
+function showAuthErr(e){
+  const m={
+    "auth/popup-blocked":"المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة وأعد المحاولة.",
+    "auth/popup-closed-by-user":"أُغلقت نافذة الدخول قبل الإكمال.",
+    "auth/unauthorized-domain":"هذا الرابط غير مضاف في Firebase. أضفه من Authentication ثم Settings ثم Authorized domains.",
+    "auth/operation-not-supported-in-this-environment":"هذه البيئة لا تدعم تسجيل الدخول. افتح الصفحة من رابط https في متصفح Chrome، وليس من داخل المحادثة أو كملف محفوظ."};
+  $("hint").textContent=m[e.code]||("تعذّر تسجيل الدخول: "+e.code);
+}
+function googleLogin(){
+  if(!/^https?:$/.test(location.protocol)){
+    $("hint").textContent="الصفحة مفتوحة من ملف محلي أو من داخل المحادثة ("+location.protocol+"). ارفعها على رابط https وافتحها من Chrome.";return}
+  if(!auth){$("hint").textContent="مكتبة الدخول لم تُحمَّل بعد. انتظر لحظات وأعد المحاولة.";return}
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+  $("hint").textContent="";
+  auth.signInWithPopup(p).catch(e=>{
+    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){
+      auth.signInWithRedirect(p).catch(showAuthErr);return}
+    showAuthErr(e)});
+}
+
+function fmt(ms){const t=Math.max(0,Math.floor(ms/1000));return[t/3600|0,(t%3600)/60|0,t%60].map(v=>String(v).padStart(2,"0")).join(":")}
+function clock(){if(!user)return;const s=ls(key());
+  if(!s||(s.cycleStart&&Date.now()-s.cycleStart>=DAY)){state=load();ui()}
+  if(!state)state=load();
+  $("cd").textContent=state.cycleStart?fmt(DAY-(Date.now()-state.cycleStart))+" ("+new Date(state.cycleStart+DAY).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})+")":"يبدأ بعد إكمال الإعلانات والفرّات";cool()}
+function cool(){if(!state)return;const w=$("coolBox"),b=$("spinBtn");
+  const rem=Math.max(0,Math.ceil(((state.nextSpinAt||0)-Date.now())/1000));
+  if(rem>0){w.textContent="يمكنك الدوران مرة أخرى بعد: "+rem+" ثانية";b.disabled=true;b.textContent="انتظر "+rem+" ث";wasCool=true;return}
+  b.textContent="أدِر العجلة";
+  if(state.spins>0)w.textContent="يمكنك الدوران الآن";
+  else if(state.ads>=10)w.textContent="انتهت فرّات اليوم. فرّات جديدة بعد "+fmt(DAY-(Date.now()-state.cycleStart));
+  else w.textContent="شاهد إعلاناً للحصول على فرّة";
+  if(wasCool){wasCool=false;ui()}}
+setInterval(clock,1000);
+
+function draw(a=0){const c=cv.width/2,r=c-10,sl=TAU/items.length;ctx.clearRect(0,0,cv.width,cv.height);
+  items.forEach((it,i)=>{const s=a+i*sl;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,s,s+sl);ctx.closePath();
+    ctx.fillStyle=it.color;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="#0f172a";ctx.stroke();
+    ctx.save();ctx.translate(c,c);ctx.rotate(s+sl/2);ctx.textAlign="right";ctx.fillStyle="#fff";
+    if(it.img&&it.img.complete&&it.img.naturalWidth)ctx.drawImage(it.img,r-60,-18,36,36);ctx.font="bold 16px Tahoma";ctx.fillText(it.label,r-70,6);ctx.restore()})}
+
+function ui(){if(!user)return;state=load();$("ads").textContent=state.ads;$("spins").textContent=state.spins;$("pts").textContent=state.points||0;$("stPts").textContent=state.points||0;$("buyBtn").disabled=spinning||adOn||(state.points||0)<MIN_PTS;
+  $("adBtn").disabled=spinning||adOn||state.ads>=10;$("spinBtn").disabled=spinning||adOn||state.spins<=0||(state.nextSpinAt||0)>Date.now();cool();
+  $("adBtn").textContent=state.ads>=10?"اكتملت 10 إعلانات":`مشاهدة إعلان (${state.ads+1}/10)`}
+
+function runTick(){clearInterval(tick);tick=setInterval(()=>{if(document.hidden)return;left--;$("adc").textContent=left;
+  if(left<=0){clearInterval(tick);adDone=true;$("claim").disabled=false;$("claim").textContent="استلم الفرّة";$("adst").textContent="اكتمل الإعلان."}},1000)}
+function startAd(){state=load();if(state.ads>=10||spinning||adOn)return;adOn=true;adDone=false;left=AD_SEC;
+  $("adc").textContent=left;$("claim").disabled=true;$("claim").textContent="انتظر...";
+  $("adst").textContent="ابقَ في الصفحة حتى ينتهي الوقت.";$("modal").classList.remove("hide");ui();runTick()}
+function claim(){if(!adOn||!adDone)return;adOn=false;adDone=false;$("modal").classList.add("hide");
+  state=load();if(state.ads<10){state.ads++;state.spins++;save();$("res").textContent="أصبحت لديك فرّة متاحة."}ui()}
+
+function pick(){const t=items.reduce((s,x)=>s+x.weight,0);let r=Math.random()*t;
+  for(let i=0;i<items.length;i++){r-=items[i].weight;if(r<=0)return i}return items.length-1}
+function spin(){state=load();if(state.spins<=0||spinning||adOn)return;spinning=true;state.spins--;save();ui();
+  const i=pick(),sl=TAU/items.length,center=i*sl+sl/2;
+  const target=((1.5*Math.PI-center)%TAU+TAU)%TAU,cur=((angle%TAU)+TAU)%TAU;
+  const delta=(target-cur+TAU)%TAU,from=angle,to=angle+6*TAU+delta,t0=performance.now(),D=3200;
+  (function step(now){const p=Math.min((now-t0)/D,1),e=1-Math.pow(1-p,3);angle=from+(to-from)*e;draw(angle);
+    if(p<1)requestAnimationFrame(step);else{angle=to%TAU;spinning=false;state=load();const gp=items[i].pts||0;if(gp)state.points=(state.points||0)+gp;setRes("النتيجة: "+items[i].label,ICONS[items[i].ico]);state.nextSpinAt=Date.now()+SPIN_CD*1000;if(state.ads>=10&&state.spins<=0&&!state.cycleStart)state.cycleStart=Date.now();save();ui()}})(t0)}
+
+$("odds").innerHTML=(()=>{const t=items.reduce((s,x)=>s+x.weight,0);
+  return items.map(x=>{const p=x.weight/t*100;return`<tr><td></td><td>${p<1?p.toFixed(3):p.toFixed(2)}%</td></tr>`.replace("<td></td>",`<td>${x.label}</td>`)}).join("")})();
+
+document.body.classList.add("night-mode");
+
+
+function buyUc(){state=load();if(spinning||adOn||(state.points||0)<MIN_PTS)return;state.points-=MIN_PTS;save();$("stMsg").textContent="تم تسجيل طلب شراء 60 UC (تجريبي — لا يوجد تسليم فعلي بعد)";ui()}
+function openG(){$("gErr").textContent="";if(user&&user.email){$("gEmail").value=user.email;$("gName").value=user.name||""}$("gModal").classList.remove("hide")}
+function confirmG(){const em=$("gEmail").value.trim().toLowerCase(),nm=$("gName").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("gErr").textContent="أدخل بريداً إلكترونياً صحيحاً.";return}
+  $("gModal").classList.add("hide");login({id:"mail_"+em,name:nm||em.split("@")[0],email:em})}
+function openStore(){if(spinning||adOn)return;ui();$("stMsg").textContent="";$("storeModal").classList.remove("hide")}
+$("ucImg").src=ICONS.uc;$("buyBtn").onclick=buyUc;$("storeNav").onclick=openStore;$("storeClose").onclick=()=>$("storeModal").classList.add("hide");
+
+$("out").onclick=logout;$("adBtn").onclick=startAd;$("claim").onclick=claim;$("spinBtn").onclick=spin;
+document.addEventListener("visibilitychange",()=>{if(adOn&&!adDone&&!document.hidden){$("adst").textContent="توقف العداد وأنت خارج الصفحة. أكمل الوقت.";runTick()}else if(document.hidden)clearInterval(tick)});
+
+$("gBtn").onclick=googleLogin;
+loadFirebase().then(ok=>{
+  if(!ok){$("hint").textContent="تعذّر تحميل مكتبة Firebase. افتح الصفحة من رابط على الإنترنت (مثل GitHub Pages) وتأكد من الاتصال.";return}
+  try{firebase.initializeApp(firebaseConfig);auth=firebase.auth()}
+  catch(e){$("hint").textContent="خطأ في إعدادات Firebase: "+e.message;return}
+  auth.onAuthStateChanged(u=>{
+    if(u){login({id:u.uid,name:u.displayName||u.email||"مستخدم جوجل",email:u.email||""})}
+    else{user=null;$("app").classList.add("hide");$("app").style.display="none";$("login").classList.remove("hide")}
+  });
+});
+</script>
+</body>
+</html>
