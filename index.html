@@ -430,10 +430,6 @@
       }
     });
 
-    
-      
-      
-       
     outBtn.addEventListener("click", async () => {
       try {
         if (auth && auth.currentUser) {
@@ -442,12 +438,11 @@
       } catch (e) {
         console.error(e);
       }
+      outBtn.classList.add("hide");
       gBtn.classList.remove("hide");
       userStatus.textContent = "Hamoudi Al-Ziyadi";
       statusBar.textContent = "تم تسجيل الخروج بنجاح.";
     });
-  
-  
 
     spinBtn.addEventListener("click", () => {
       if (isSpinning) return;
@@ -606,7 +601,7 @@
     ensureResetCycle();
     updateCountdown();
     setInterval(updateCountdown, 1000);
-      syncUI();
+    syncUI();
     drawWheel();
     initFirebase();
   </script>
