@@ -6,56 +6,66 @@
   <title>عجلة الحظ والجوائز</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --card: #1e293b;
+      --card-2: #0f172a;
       --text: #f8fafc;
       --mut: #94a3b8;
       --pri: #22c55e;
       --accent: #38bdf8;
+      --warn: #facc15;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554, var(--bg) 65%);
       color: var(--text);
       display: flex;
       justify-content: center;
+      align-items: flex-start;
       padding: 16px;
     }
     .app {
       width: 100%;
-      max-width: 460px; 
+      max-width: 450px;
       background: var(--card);
-      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
     }
-    .top-bar {
+    .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
     .badge {
-      background: rgba(255,255,255,0.08);
-      padding: 6px 10px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 7px 11px;
       border-radius: 10px;
       font-size: 13px;
+      font-weight: 600;
     }
     button {
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 10px 14px;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
       background: var(--accent);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-green { background: var(--pri); color: #052e16; }
-    .btn-dark { background: #334155; }
-    .wheel-box {
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .wheel-wrap {
       position: relative;
       width: 280px;
       height: 280px;
@@ -66,56 +76,75 @@
     }
     .pointer {
       position: absolute;
-      top: -10px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
-      width: 0; height: 0;
-      border-left: 13px solid transparent;
-      border-right: 13px solid transparent;
-      border-top: 24px solid #facc15;
-      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--warn);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+      z-index: 10;
     }
-    canvas { width: 100%; height: 100%; border-radius: 50%; }
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 10px 25px rgba(0,0,0,0.45);
+    }
     .spin-btn {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       font-size: 16px;
-      margin-top: 8px;
+      margin-top: 6px;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .mut { color: var(--mut); font-size: 13px; }
-    .result-box {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.7);
-      min-height: 42px;
-      text-align: center;
-      font-weight: 600;
-    }
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 100;
     }
     .hide { display: none !important; }
     .card {
-      background: var(--card);
       width: 100%;
-      max-width: 380px;
-      padding: 18px;
+      max-width: 370px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px;
+      padding: 18px;
     }
-    .big { font-size: 28px; font-weight: 800; text-align: center; margin: 10px 0; }
+    .big {
+      font-size: 30px;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0;
+      color: var(--warn);
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="top-bar">
+    <div class="row">
       <div class="badge" id="userStatus">زائر</div>
       <div style="display:flex; gap:6px;">
         <button id="gBtn" class="btn-green">دخول Google</button>
@@ -123,29 +152,29 @@
       </div>
     </div>
 
-    <div class="top-bar">
-      <div class="badge">الرصيد: <span id="points">0</span></div>
+    <div class="row">
+      <div class="badge">النقاط: <span id="points">0</span></div>
       <div class="badge">المحاولات: <span id="spins">3</span></div>
       <button id="openStore" class="btn-dark">المتجر</button>
     </div>
 
-    <div class="wheel-box">
+    <div class="wheel-wrap">
       <div class="pointer"></div>
       <canvas id="wheelCanvas" width="320" height="320"></canvas>
     </div>
 
     <button id="spinBtn" class="spin-btn btn-green">أدر العجلة الآن</button>
-    <div class="result-box" id="resultText">سجّل دخولك أو ابدأ الدوران</div>
+    <div class="status-box" id="resultText">جاهز للدوران — اضغط على الزر</div>
   </div>
 
   <!-- نافذة المتجر -->
   <div class="modal hide" id="storeModal">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <b>متجر النقاط والمحاولات</b>
+      <div class="row" style="margin-bottom:8px;">
+        <b>متجر المحاولات</b>
         <button id="closeStore" class="btn-dark">إغلاق</button>
       </div>
-      <p class="mut">شراء محاولة إضافية مقابل 50 نقطة</p>
+      <p class="mut">استبدل 50 نقطة مقابل محاولة إضافية واحدة</p>
       <button id="buySpinBtn" class="btn-green" style="width:100%;">شراء محاولة (+1)</button>
       <div id="stMsg" class="mut" style="margin-top:10px;"></div>
     </div>
@@ -171,13 +200,6 @@
       appId: "1:367952312588:web:f7ea85aa601f09122bb12"
     };
 
-    let auth = null;
-    let currentUser = null;
-    let points = Number(localStorage.getItem("wheel_points") || 0);
-    let spins = Number(localStorage.getItem("wheel_spins") || 3);
-    let isSpinning = false;
-    let currentAngle = 0;
-
     const items = [
       { label: "360 شدة ببجي", color: "#2563eb", reward: 360 },
       { label: "60 شدة ببجي", color: "#0d9488", reward: 60 },
@@ -186,6 +208,13 @@
       { label: "200 نقطة", color: "#d97706", reward: 200 },
       { label: "+2 محاولة", color: "#16a34a", reward: 0, extraSpins: 2 }
     ];
+
+    let auth = null;
+    let firebaseReady = false;
+    let points = Number(localStorage.getItem("wheel_points") || 0);
+    let spins = Number(localStorage.getItem("wheel_spins") || 3);
+    let isSpinning = false;
+    let currentAngle = 0;
 
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
@@ -197,7 +226,7 @@
     const spinBtn = document.getElementById("spinBtn");
     const resultText = document.getElementById("resultText");
 
-    function updateUI() {
+    function saveState() {
       pointsEl.textContent = points;
       spinsEl.textContent = spins;
       localStorage.setItem("wheel_points", String(points));
@@ -211,6 +240,7 @@
       const r = cx - 6;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       items.forEach((item, i) => {
         const start = currentAngle + i * arc;
         const end = start + arc;
@@ -221,14 +251,14 @@
         ctx.fillStyle = item.color;
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = "#0b1120";
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + arc / 2);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 13px sans-serif";
+        ctx.font = "bold 13px system-ui, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(item.label, r - 14, 5);
         ctx.restore();
@@ -237,16 +267,146 @@
 
     function loadScript(src) {
       return new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("فشل تحميل: " + src));
+        document.head.appendChild(script);
       });
     }
 
-    async function initFirebaseAuth() {
-      const v = "10.12.2";
+    async function initFirebase() {
+      const version = "10.12.2";
       try {
-        await loadScript(`
-       
+        await loadScript(`https://www.gstatic.com/firebasejs/${version}/firebase-app-compat.js`);
+        await loadScript(`https://www.gstatic.com/firebasejs/${version}/firebase-auth-compat.js`);
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+
+        auth = firebase.auth();
+        firebaseReady = true;
+
+        auth.onAuthStateChanged((user) => {
+          if (user) {
+            userStatus.textContent = user.displayName || user.email || "حساب مسجل";
+            gBtn.classList.add("hide");
+            outBtn.classList.remove("hide");
+            resultText.textContent = "تم تسجيل الدخول بنجاح!";
+          } else {
+            userStatus.textContent = "زائر";
+            gBtn.classList.remove("hide");
+            outBtn.classList.add("hide");
+          }
+        });
+      } catch (error) {
+        console.error(error);
+        resultText.textContent = "تعذر تحميل خدمات Firebase حالياً.";
+      }
+    }
+
+    gBtn.addEventListener("click", async () => {
+      if (!firebaseReady || !auth) {
+        alert("خدمات Firebase لم تكتمل بعد. تأكد من الاتصال بالإنترنت أو راجع إعدادات firebaseConfig.");
+        return;
+      }
+
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await auth.signInWithRedirect(provider);
+      } catch (err) {
+        alert("خطأ أثناء تسجيل الدخول: " + (err.code || "") + "\n" + (err.message || ""));
+      }
+    });
+
+    outBtn.addEventListener("click", async () => {
+      if (!auth) return;
+      try {
+        await auth.signOut();
+        resultText.textContent = "تم تسجيل الخروج.";
+      } catch (err) {
+        alert("خطأ أثناء تسجيل الخروج: " + err.message);
+      }
+    });
+
+    spinBtn.addEventListener("click", () => {
+      if (isSpinning) return;
+      if (spins <= 0) {
+        resultText.textContent = "انتهت محاولاتك! افتح المتجر لشراء محاولة.";
+        return;
+      }
+
+      isSpinning = true;
+      spins -= 1;
+      saveState();
+      spinBtn.disabled = true;
+      resultText.textContent = "جاري تدوير العجلة...";
+
+      const extraRotations = 5 + Math.random() * 4;
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetAngle = currentAngle + extraRotations * Math.PI * 2 + randomOffset;
+      const duration = 3200;
+      const startTime = performance.now();
+      const startAngle = currentAngle;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          currentAngle = currentAngle % (Math.PI * 2);
+          const arc = (Math.PI * 2) / items.length;
+          const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 4) % (Math.PI * 2);
+          const index = Math.floor(pointerAngle / arc) % items.length;
+          const prize = items[index];
+
+          if (prize.reward) points += prize.reward;
+          if (prize.extraSpins) spins += prize.extraSpins;
+          saveState();
+
+          resultText.textContent = "النتيجة: " + prize.label;
+          isSpinning = false;
+          spinBtn.disabled = false;
+        }
+      }
+
+      requestAnimationFrame(step);
+    });
+
+    const storeModal = document.getElementById("storeModal");
+    const stMsg = document.getElementById("stMsg");
+
+    document.getElementById("openStore").addEventListener("click", () => {
+      stMsg.textContent = "";
+      storeModal.classList.remove("hide");
+    });
+
+    document.getElementById("closeStore").addEventListener("click", () => {
+      storeModal.classList.add("hide");
+    });
+
+    document.getElementById("buySpinBtn").addEventListener("click", () => {
+      if (points >= 50) {
+        points -= 50;
+        spins += 1;
+        saveState();
+        stMsg.textContent = "تمت إضافة محاولة بنجاح!";
+      } else {
+        stMsg.textContent = "رصيدك غير كافٍ، تحتاج إلى 50 نقطة.";
+      }
+    });
+
+    saveState();
+    drawWheel();
+    initFirebase();
+  </script>
+</body>
+</html>
