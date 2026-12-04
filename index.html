@@ -546,7 +546,55 @@
       document.getElementById("oddsList").classList.toggle("hide");
     });
 
-    syncUI();
+    const RESET_MS = 24 * 60 * 60 * 1000;
+    const resetTimerEl = document.getElementById("resetTimer");
+    let nextResetTime = Number(localStorage.getItem("wheel_next_reset") || 0);
+
+    function ensureResetCycle() {
+      if (!nextResetTime || nextResetTime <= Date.now()) {
+        nextResetTime = Date.now() + RESET_MS;
+        localStorage.setItem("wheel_next_reset", String(nextResetTime));
+      }
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      ensureResetCycle();
+      const diff = nextResetTime - Date.now();
+
+      if (diff <= 0) {
+        adsUsed = 0;
+        spins = 10;
+        nextResetTime = Date.now() + RESET_MS;
+        localStorage.setItem("wheel_next_reset", String(nextResetTime));
+        syncUI();
+        statusBar.textContent = "تم تجديد الـ 24 ساعة! عادت الإعلانات إلى 0/10 وتمت إضافة 10 فرّات.";
+      }
+
+      const remaining = Math.max(0, nextResetTime - Date.now());
+      const hrs = Math.floor(remaining / 3600000);
+      const mins = Math.floor((remaining % 3600000) / 60000);
+      const secs = Math.floor((remaining % 60000) / 1000);
+
+      const targetDate = new Date(nextResetTime);
+      const clockStr = targetDate.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+
+      if (resetTimerEl) {
+        resetTimerEl.textContent = `التجديد القادم خلال: (${clockStr}) ${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
+      }
+    }
+
+    ensureResetCycle();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+      syncUI();
     drawWheel();
     initFirebase();
   </script>
