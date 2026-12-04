@@ -430,12 +430,24 @@
       }
     });
 
+    
+      
+      
+       
     outBtn.addEventListener("click", async () => {
-      if (!auth) return;
-      await auth.signOut();
+      try {
+        if (auth && auth.currentUser) {
+          await auth.signOut();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      gBtn.classList.remove("hide");
       userStatus.textContent = "Hamoudi Al-Ziyadi";
-      statusBar.textContent = "تم تسجيل الخروج.";
+      statusBar.textContent = "تم تسجيل الخروج بنجاح.";
     });
+  
+  
 
     spinBtn.addEventListener("click", () => {
       if (isSpinning) return;
