@@ -3,73 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عجلة الحظ والجوائز</title>
+  <title>عجلة الحظ</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #1e293b;
-      --card-2: #0f172a;
-      --text: #f8fafc;
-      --mut: #94a3b8;
-      --pri: #22c55e;
-      --accent: #38bdf8;
-      --warn: #facc15;
+      --bg: #090b10;
+      --panel: #11141d;
+      --panel-2: #171b27;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --mut: #9ca3af;
+      --green: #15803d;
+      --green-bright: #22c55e;
+      --gold: #eab308;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #172554, var(--bg) 65%);
+      background: var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
-      align-items: flex-start;
-      padding: 16px;
+      padding: 12px;
     }
-    .app {
+    .wrap {
       width: 100%;
-      max-width: 450px;
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
-    }
-    .row {
+      max-width: 440px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .top-user {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+    .user-actions {
+      display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
     }
-    .badge {
-      background: var(--card-2);
-      border: 1px solid rgba(255,255,255,0.07);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
+    .user-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #e5e7eb;
     }
     button {
       border: 0;
-      border-radius: 11px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 9px 14px;
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      color: #f9fafb;
+      background: #232838;
     }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-green { background: var(--pri); color: #052e16; }
-    .btn-dark { background: #334155; color: #f8fafc; }
-    .wheel-wrap {
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-store {
+      background: var(--green);
+      color: #ecfdf5;
+    }
+    .title-area {
+      text-align: center;
+      padding: 4px 6px 2px;
+    }
+    .title-area h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .sub-rule {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--mut);
+    }
+    .reset-timer {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f59e0b;
+      direction: ltr;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .wheel-area {
       position: relative;
-      width: 280px;
-      height: 280px;
-      margin: 16px auto;
+      width: 310px;
+      height: 310px;
+      margin: 8px auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -81,39 +123,63 @@
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid var(--warn);
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 28px solid var(--gold);
       z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
     }
     canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 10px 25px rgba(0,0,0,0.45);
+      box-shadow: 0 0 0 5px #1f2433, 0 10px 25px rgba(0,0,0,0.6);
     }
-    .spin-btn {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
       margin-top: 6px;
     }
-    .status-box {
-      margin-top: 12px;
-      padding: 11px;
+    .btn-ad {
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 13px 10px;
+      font-size: 14px;
+    }
+    .btn-spin {
+      background: #1f2433;
+      color: #f9fafb;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 13px 10px;
+      font-size: 14px;
+    }
+    .info-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
       border-radius: 12px;
-      background: var(--card-2);
-      border: 1px solid rgba(255,255,255,0.06);
+      padding: 13px;
       text-align: center;
       font-size: 14px;
-      font-weight: 600;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #d1d5db;
     }
-    .mut { color: var(--mut); font-size: 13px; }
+    .odds-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+    }
+    .odds-list {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--mut);
+      line-height: 1.8;
+    }
+    .hide { display: none !important; }
     .modal {
       position: fixed;
       inset: 0;
@@ -124,69 +190,104 @@
       padding: 16px;
       z-index: 100;
     }
-    .hide { display: none !important; }
-    .card {
+    .modal-card {
       width: 100%;
-      max-width: 370px;
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.1);
+      max-width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
     }
-    .big {
-      font-size: 30px;
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .big-num {
+      font-size: 32px;
       font-weight: 800;
       text-align: center;
       margin: 12px 0;
-      color: var(--warn);
+      color: var(--gold);
     }
+    .mut { color: var(--mut); font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="row">
-      <div class="badge" id="userStatus">زائر</div>
-      <div style="display:flex; gap:6px;">
-        <button id="gBtn" class="btn-green">دخول Google</button>
-        <button id="outBtn" class="btn-dark hide">خروج</button>
+  <div class="wrap">
+    <div class="box top-user">
+      <div class="user-actions">
+        <button id="outBtn" class="hide">خروج</button>
+        <button id="gBtn" class="btn-store">دخول Google</button>
+        <button id="openStore" class="btn-store">المتجر</button>
+      </div>
+      <div class="user-name" id="userStatus">Hamoudi Al-Ziyadi</div>
+    </div>
+
+    <div class="title-area">
+      <h1>🎡 عجلة الحظ</h1>
+      <div class="sub-rule">10 إعلانات = 10 فرّات كل 24 ساعة</div>
+      <div class="reset-timer" id="resetTimer">التجديد القادم خلال: (09:16 AM) 17:37:23</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill">الإعلانات: <span id="adsCount">10/10</span></div>
+      <div class="stat-pill">الفرّات: <span id="spinsCount">0</span></div>
+      <div class="stat-pill">النقاط: <span id="pointsCount">115</span></div>
+    </div>
+
+    <div class="wheel-area">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="340" height="340"></canvas>
+    </div>
+
+    <div class="action-row">
+      <button id="adBtn" class="btn-ad">اكتملت 10 إعلانات</button>
+      <button id="spinBtn" class="btn-spin">أدر العجلة</button>
+    </div>
+
+    <div class="info-bar" id="statusBar">التطبيق تحت التعديل حالياً، سيكمل لاحقاً.</div>
+
+    <div class="box">
+      <div class="odds-bar" id="toggleOdds">نسب الاحتمالات المعلنة</div>
+      <div class="odds-list hide" id="oddsList">
+        • 360 شدة ببجي (PUBG UC) — 5%<br>
+        • 60 شدة ببجي (PUBG UC) — 10%<br>
+        • بطاقة 5 دولار — 5%<br>
+        • رصيد (زين / آسيا) — 10%<br>
+        • 60 نقطة — 15%<br>
+        • 90 نقطة — 15%<br>
+        • 25 نقطة — 20%<br>
+        • حظ أوفر — 20%
       </div>
     </div>
-
-    <div class="row">
-      <div class="badge">النقاط: <span id="points">0</span></div>
-      <div class="badge">المحاولات: <span id="spins">3</span></div>
-      <button id="openStore" class="btn-dark">المتجر</button>
-    </div>
-
-    <div class="wheel-wrap">
-      <div class="pointer"></div>
-      <canvas id="wheelCanvas" width="320" height="320"></canvas>
-    </div>
-
-    <button id="spinBtn" class="spin-btn btn-green">أدر العجلة الآن</button>
-    <div class="status-box" id="resultText">جاهز للدوران — اضغط على الزر</div>
   </div>
 
   <!-- نافذة المتجر -->
   <div class="modal hide" id="storeModal">
-    <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <b>متجر المحاولات</b>
-        <button id="closeStore" class="btn-dark">إغلاق</button>
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>المتجر</span>
+        <button id="closeStore">إغلاق</button>
       </div>
-      <p class="mut">استبدل 50 نقطة مقابل محاولة إضافية واحدة</p>
-      <button id="buySpinBtn" class="btn-green" style="width:100%;">شراء محاولة (+1)</button>
-      <div id="stMsg" class="mut" style="margin-top:10px;"></div>
+      <p class="mut">استبدل 50 نقطة مقابل فرّة إضافية (+1)</p>
+      <button id="buySpinBtn" class="btn-store" style="width:100%;">شراء فرّة (+1)</button>
+      <div id="storeMsg" class="mut" style="margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- نافذة الإعلان التجريبي -->
-  <div class="modal hide" id="modal">
-    <div class="card">
-      <b style="color:var(--pri)">إعلان قيد المشاهدة</b>
-      <div class="big" id="adc">5</div>
-      <p class="mut" id="adst">انتظر حتى ينتهي العد التنازلي لاستلام المكافأة.</p>
-      <button class="btn-green hide" id="claim" style="width:100%;">استلام المكافأة</button>
+  <!-- نافذة مشاهدة الإعلان -->
+  <div class="modal hide" id="adModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>مشاهدة إعلان</span>
+        <button id="closeAd">إغلاق</button>
+      </div>
+      <div class="big-num" id="adCounter">5</div>
+      <p class="mut" id="adNote">انتظر حتى ينتهي العد لإضافة فرّة.</p>
+      <button id="claimAdBtn" class="btn-store hide" style="width:100%;">استلام الفرّة (+1)</button>
     </div>
   </div>
 
@@ -200,211 +301,252 @@
       appId: "1:367952312588:web:f7ea85aa601f09122bb12"
     };
 
-    const items = [
-      { label: "360 شدة ببجي", color: "#2563eb", reward: 360 },
-      { label: "60 شدة ببجي", color: "#0d9488", reward: 60 },
-      { label: "100 نقطة", color: "#7c3aed", reward: 100 },
-      { label: "حظ أوفر", color: "#475569", reward: 0 },
-      { label: "200 نقطة", color: "#d97706", reward: 200 },
-      { label: "+2 محاولة", color: "#16a34a", reward: 0, extraSpins: 2 }
+    const MAX_ADS = 10;
+    const slices = [
+      { label: "حظ أوفر", color: "#4b5563", points: 0, spins: 0 },
+      { label: "25 نقطة", color: "#ca8a04", points: 25, spins: 0 },
+      { label: "90 نقطة", color: "#0284c7", points: 90, spins: 0 },
+      { label: "60 نقطة", color: "#059669", points: 60, spins: 0 },
+      { label: "رصيد (زين / آسيا)", color: "#7e22ce", points: 0, spins: 0 },
+      { label: "بطاقة 5 دولار", color: "#d97706", points: 0, spins: 0 },
+      { label: "60 شدة ببجي (PUBG UC)", color: "#16a34a", points: 0, spins: 0 },
+      { label: "360 شدة ببجي (PUBG UC)", color: "#2563eb", points: 0, spins: 0 }
     ];
 
     let auth = null;
     let firebaseReady = false;
-    let points = Number(localStorage.getItem("wheel_points") || 0);
-    let spins = Number(localStorage.getItem("wheel_spins") || 3);
-    let isSpinning = false;
+    let adsUsed = Number(localStorage.getItem("wheel_ads") ?? MAX_ADS);
+    let spins = Number(localStorage.getItem("wheel_spins") ?? 0);
+    let points = Number(localStorage.getItem("wheel_points") ?? 115);
     let currentAngle = 0;
+    let isSpinning = false;
 
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
+    const userStatus = document.getElementById("userStatus");
     const gBtn = document.getElementById("gBtn");
     const outBtn = document.getElementById("outBtn");
-    const userStatus = document.getElementById("userStatus");
-    const pointsEl = document.getElementById("points");
-    const spinsEl = document.getElementById("spins");
+    const adsCountEl = document.getElementById("adsCount");
+    const spinsCountEl = document.getElementById("spinsCount");
+    const pointsCountEl = document.getElementById("pointsCount");
+    const adBtn = document.getElementById("adBtn");
     const spinBtn = document.getElementById("spinBtn");
-    const resultText = document.getElementById("resultText");
+    const statusBar = document.getElementById("statusBar");
 
-    function saveState() {
-      pointsEl.textContent = points;
-      spinsEl.textContent = spins;
-      localStorage.setItem("wheel_points", String(points));
+    function syncUI() {
+      adsCountEl.textContent = `${adsUsed}/${MAX_ADS}`;
+      spinsCountEl.textContent = spins;
+      pointsCountEl.textContent = points;
+      adBtn.textContent = adsUsed >= MAX_ADS ? `اكتملت ${MAX_ADS} إعلانات` : `مشاهدة إعلان (${adsUsed}/${MAX_ADS})`;
+      adBtn.disabled = adsUsed >= MAX_ADS;
+
+      localStorage.setItem("wheel_ads", String(adsUsed));
       localStorage.setItem("wheel_spins", String(spins));
+      localStorage.setItem("wheel_points", String(points));
     }
 
     function drawWheel() {
-      const arc = (Math.PI * 2) / items.length;
+      const total = slices.length;
+      const arc = (Math.PI * 2) / total;
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
       const r = cx - 6;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      items.forEach((item, i) => {
+      slices.forEach((slice, i) => {
         const start = currentAngle + i * arc;
         const end = start + arc;
 
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, r, start, end);
-        ctx.fillStyle = item.color;
+        ctx.fillStyle = slice.color;
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = "#0b1120";
+        ctx.strokeStyle = "#090b10";
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + arc / 2);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.font = "bold 12px system-ui, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(item.label, r - 14, 5);
+        ctx.fillText(slice.label, r - 16, 4);
         ctx.restore();
       });
     }
 
     function loadScript(src) {
       return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = src;
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("فشل تحميل: " + src));
-        document.head.appendChild(script);
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("فشل تحميل " + src));
+        document.head.appendChild(s);
       });
     }
 
     async function initFirebase() {
-      const version = "10.12.2";
+      const ver = "10.12.2";
       try {
-        await loadScript(`https://www.gstatic.com/firebasejs/${version}/firebase-app-compat.js`);
-        await loadScript(`https://www.gstatic.com/firebasejs/${version}/firebase-auth-compat.js`);
-
+        await loadScript(`https://www.gstatic.com/firebasejs/${ver}/firebase-app-compat.js`);
+        await loadScript(`https://www.gstatic.com/firebasejs/${ver}/firebase-auth-compat.js`);
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
-
         auth = firebase.auth();
         firebaseReady = true;
 
         auth.onAuthStateChanged((user) => {
           if (user) {
-            userStatus.textContent = user.displayName || user.email || "حساب مسجل";
+            userStatus.textContent = user.displayName || user.email || "Hamoudi Al-Ziyadi";
             gBtn.classList.add("hide");
             outBtn.classList.remove("hide");
-            resultText.textContent = "تم تسجيل الدخول بنجاح!";
+            statusBar.textContent = "تم تسجيل الدخول بحساب Google بنجاح.";
           } else {
-            userStatus.textContent = "زائر";
             gBtn.classList.remove("hide");
             outBtn.classList.add("hide");
           }
         });
-      } catch (error) {
-        console.error(error);
-        resultText.textContent = "تعذر تحميل خدمات Firebase حالياً.";
+      } catch (e) {
+        console.error(e);
       }
     }
 
     gBtn.addEventListener("click", async () => {
       if (!firebaseReady || !auth) {
-        alert("خدمات Firebase لم تكتمل بعد. تأكد من الاتصال بالإنترنت أو راجع إعدادات firebaseConfig.");
+        alert("جاري تحميل خدمات Firebase، حاول مرة أخرى.");
         return;
       }
-
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         await auth.signInWithRedirect(provider);
       } catch (err) {
-        alert("خطأ أثناء تسجيل الدخول: " + (err.code || "") + "\n" + (err.message || ""));
+        alert("تعذر تسجيل الدخول: " + (err.code || "") + "\n" + (err.message || ""));
       }
     });
 
     outBtn.addEventListener("click", async () => {
       if (!auth) return;
-      try {
-        await auth.signOut();
-        resultText.textContent = "تم تسجيل الخروج.";
-      } catch (err) {
-        alert("خطأ أثناء تسجيل الخروج: " + err.message);
-      }
+      await auth.signOut();
+      userStatus.textContent = "Hamoudi Al-Ziyadi";
+      statusBar.textContent = "تم تسجيل الخروج.";
     });
 
     spinBtn.addEventListener("click", () => {
       if (isSpinning) return;
       if (spins <= 0) {
-        resultText.textContent = "انتهت محاولاتك! افتح المتجر لشراء محاولة.";
+        statusBar.textContent = "لا توجد فرّات متاحة حالياً. شاهد إعلاناً أو اشترِ فرّة من المتجر.";
         return;
       }
 
       isSpinning = true;
       spins -= 1;
-      saveState();
+      syncUI();
       spinBtn.disabled = true;
-      resultText.textContent = "جاري تدوير العجلة...";
+      statusBar.textContent = "جاري تدوير العجلة...";
 
-      const extraRotations = 5 + Math.random() * 4;
-      const randomOffset = Math.random() * Math.PI * 2;
-      const targetAngle = currentAngle + extraRotations * Math.PI * 2 + randomOffset;
+      const extraTurns = 5 + Math.random() * 4;
+      const target = currentAngle + extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const startAngle = currentAngle;
       const duration = 3200;
       const startTime = performance.now();
-      const startAngle = currentAngle;
 
-      function step(now) {
-        const elapsed = now - startTime;
-        const t = Math.min(elapsed / duration, 1);
-        const easeOut = 1 - Math.pow(1 - t, 3);
-        currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+      function animate(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        currentAngle = startAngle + (target - startAngle) * ease;
         drawWheel();
 
-        if (t < 1) {
-          requestAnimationFrame(step);
+        if (p < 1) {
+          requestAnimationFrame(animate);
         } else {
           currentAngle = currentAngle % (Math.PI * 2);
-          const arc = (Math.PI * 2) / items.length;
+          const arc = (Math.PI * 2) / slices.length;
           const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 4) % (Math.PI * 2);
-          const index = Math.floor(pointerAngle / arc) % items.length;
-          const prize = items[index];
+          const idx = Math.floor(pointerAngle / arc) % slices.length;
+          const prize = slices[idx];
 
-          if (prize.reward) points += prize.reward;
-          if (prize.extraSpins) spins += prize.extraSpins;
-          saveState();
+          if (prize.points) points += prize.points;
+          if (prize.spins) spins += prize.spins;
+          syncUI();
 
-          resultText.textContent = "النتيجة: " + prize.label;
+          statusBar.textContent = `النتيجة: ${prize.label}`;
           isSpinning = false;
           spinBtn.disabled = false;
         }
       }
 
-      requestAnimationFrame(step);
+      requestAnimationFrame(animate);
+    });
+
+    const adModal = document.getElementById("adModal");
+    const adCounter = document.getElementById("adCounter");
+    const claimAdBtn = document.getElementById("claimAdBtn");
+    let adTimer = null;
+
+    adBtn.addEventListener("click", () => {
+      if (adsUsed >= MAX_ADS) return;
+      let sec = 5;
+      adCounter.textContent = sec;
+      claimAdBtn.classList.add("hide");
+      adModal.classList.remove("hide");
+
+      clearInterval(adTimer);
+      adTimer = setInterval(() => {
+        sec -= 1;
+        adCounter.textContent = sec;
+        if (sec <= 0) {
+          clearInterval(adTimer);
+          claimAdBtn.classList.remove("hide");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("closeAd").addEventListener("click", () => {
+      clearInterval(adTimer);
+      adModal.classList.add("hide");
+    });
+
+    claimAdBtn.addEventListener("click", () => {
+      if (adsUsed < MAX_ADS) {
+        adsUsed += 1;
+        spins += 1;
+        syncUI();
+        statusBar.textContent = "تمت إضافة فرّة (+1) بنجاح.";
+      }
+      adModal.classList.add("hide");
     });
 
     const storeModal = document.getElementById("storeModal");
-    const stMsg = document.getElementById("stMsg");
-
+    const storeMsg = document.getElementById("storeMsg");
     document.getElementById("openStore").addEventListener("click", () => {
-      stMsg.textContent = "";
+      storeMsg.textContent = "";
       storeModal.classList.remove("hide");
     });
-
     document.getElementById("closeStore").addEventListener("click", () => {
       storeModal.classList.add("hide");
     });
-
     document.getElementById("buySpinBtn").addEventListener("click", () => {
       if (points >= 50) {
         points -= 50;
         spins += 1;
-        saveState();
-        stMsg.textContent = "تمت إضافة محاولة بنجاح!";
+        syncUI();
+        storeMsg.textContent = "تم شراء فرّة إضافية بنجاح.";
       } else {
-        stMsg.textContent = "رصيدك غير كافٍ، تحتاج إلى 50 نقطة.";
+        storeMsg.textContent = "تحتاج إلى 50 نقطة لشراء فرّة.";
       }
     });
 
-    saveState();
+    document.getElementById("toggleOdds").addEventListener("click", () => {
+      document.getElementById("oddsList").classList.toggle("hide");
+    });
+
+    syncUI();
     drawWheel();
     initFirebase();
   </script>
