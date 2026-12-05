@@ -219,9 +219,9 @@
   <div class="wrap">
     <div class="box top-user">
       <div class="user-actions">
-        <button id="outBtn" class="hide">خروج</button>
-        <button id="gBtn" class="btn-store">دخول Google</button>
-        <button id="openStore" class="btn-store">المتجر</button>
+        <button id="outBtn" class="hide" type="button">خروج</button>
+        <button id="gBtn" class="btn-store" type="button">دخول Google</button>
+        <button id="openStore" class="btn-store" type="button">المتجر</button>
       </div>
       <div class="user-name" id="userStatus">Hamoudi Al-Ziyadi</div>
     </div>
@@ -244,8 +244,8 @@
     </div>
 
     <div class="action-row">
-      <button id="adBtn" class="btn-ad">اكتملت 10 إعلانات</button>
-      <button id="spinBtn" class="btn-spin">أدر العجلة</button>
+      <button id="adBtn" class="btn-ad" type="button">اكتملت 10 إعلانات</button>
+      <button id="spinBtn" class="btn-spin" type="button">أدر العجلة</button>
     </div>
 
     <div class="info-bar" id="statusBar">التطبيق تحت التعديل حالياً، سيكمل لاحقاً.</div>
@@ -270,10 +270,10 @@
     <div class="modal-card">
       <div class="modal-head">
         <span>المتجر</span>
-        <button id="closeStore">إغلاق</button>
+        <button id="closeStore" type="button">إغلاق</button>
       </div>
       <p class="mut">استبدل 50 نقطة مقابل فرّة إضافية (+1)</p>
-      <button id="buySpinBtn" class="btn-store" style="width:100%;">شراء فرّة (+1)</button>
+      <button id="buySpinBtn" class="btn-store" style="width:100%;" type="button">شراء فرّة (+1)</button>
       <div id="storeMsg" class="mut" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -283,11 +283,11 @@
     <div class="modal-card">
       <div class="modal-head">
         <span>مشاهدة إعلان</span>
-        <button id="closeAd">إغلاق</button>
+        <button id="closeAd" type="button">إغلاق</button>
       </div>
       <div class="big-num" id="adCounter">5</div>
       <p class="mut" id="adNote">انتظر حتى ينتهي العد لإضافة فرّة.</p>
-      <button id="claimAdBtn" class="btn-store hide" style="width:100%;">استلام الفرّة (+1)</button>
+      <button id="claimAdBtn" class="btn-store hide" style="width:100%;" type="button">استلام الفرّة (+1)</button>
     </div>
   </div>
 
@@ -332,6 +332,19 @@
     const adBtn = document.getElementById("adBtn");
     const spinBtn = document.getElementById("spinBtn");
     const statusBar = document.getElementById("statusBar");
+
+    function applyAuthUI(user) {
+      if (user) {
+        userStatus.textContent = user.displayName || user.email || "Hamoudi Al-Ziyadi";
+        gBtn.classList.add("hide");
+        outBtn.classList.remove("hide");
+        statusBar.textContent = "تم تسجيل الدخول بحساب Google بنجاح.";
+      } else {
+        userStatus.textContent = "Hamoudi Al-Ziyadi";
+        gBtn.classList.remove("hide");
+        outBtn.classList.add("hide");
+      }
+    }
 
     function syncUI() {
       adsCountEl.textContent = `${adsUsed}/${MAX_ADS}`;
@@ -400,47 +413,74 @@
         auth = firebase.auth();
         firebaseReady = true;
 
-        auth.onAuthStateChanged((user) => {
-          if (user) {
-            userStatus.textContent = user.displayName || user.email || "Hamoudi Al-Ziyadi";
-            gBtn.classList.add("hide");
-            outBtn.classList.remove("hide");
-            statusBar.textContent = "تم تسجيل الدخول بحساب Google بنجاح.";
-          } else {
-            gBtn.classList.remove("hide");
-            outBtn.classList.add("hide");
+        try {
+          const res = await auth.getRedirectResult();
+          if (res && res.user) {
+            applyAuthUI(res.user);
           }
+        } catch (redirErr) {
+          const msg = (redirErr.code || "") + " - " + (redirErr.message || "");
+          statusBar.textContent = "خطأ الرجوع من Google: " + msg;
+          alert("خطأ الرجوع من Google:\n" + msg);
+        }
+
+        auth.onAuthStateChanged((user) => {
+          applyAuthUI(user);
         });
       } catch (e) {
+        const msg = (e.code || "") + " - " + (e.message || String(e));
+        statusBar.textContent = "خطأ تهيئة Firebase: " + msg;
         console.error(e);
       }
     }
 
     gBtn.addEventListener("click", async () => {
       if (!firebaseReady || !auth) {
+        statusBar.textContent = "جاري تحميل خدمات Firebase، حاول مرة أخرى.";
         alert("جاري تحميل خدمات Firebase، حاول مرة أخرى.");
         return;
       }
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
-        await auth.signInWithRedirect(provider);
+        const result = await auth.signInWithPopup(provider);
+        if (result && result.user) {
+          applyAuthUI(result.user);
+        }
       } catch (err) {
-        alert("تعذر تسجيل الدخول: " + (err.code || "") + "\n" + (err.message || ""));
+        const code = err && err.code ? err.code : "";
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/web-storage-unsupported"
+        ) {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (redirErr) {
+            const msg = (redirErr.code || "") + "\n" + (redirErr.message || "");
+            statusBar.textContent = "تعذر تسجيل الدخول: " + msg;
+            alert("تعذر تسجيل الدخول:\n" + msg);
+            return;
+          }
+        }
+        const msg = code + "\n" + (err && err.message ? err.message : "");
+        statusBar.textContent = "تعذر تسجيل الدخول: " + msg;
+        alert("تعذر تسجيل الدخول:\n" + msg);
       }
     });
 
     outBtn.addEventListener("click", async () => {
       try {
-        if (auth && auth.currentUser) {
+        if (auth) {
           await auth.signOut();
         }
       } catch (e) {
         console.error(e);
       }
-      outBtn.classList.add("hide");
-      gBtn.classList.remove("hide");
-      userStatus.textContent = "Hamoudi Al-Ziyadi";
+      applyAuthUI(null);
       statusBar.textContent = "تم تسجيل الخروج بنجاح.";
     });
 
